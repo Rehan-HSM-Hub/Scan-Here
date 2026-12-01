@@ -54,6 +54,13 @@ h1{flex:1;margin:0;font-size:26px;font-weight:800;letter-spacing:-.4px}
 .chip{background:var(--acs);color:var(--act);border-radius:10px;padding:7px 12px;font-size:13px;font-weight:700;letter-spacing:.2px}
 .chip.alt{background:transparent;color:var(--muted);border:1px solid var(--bd);cursor:pointer}
 .cp{border:0;background:none;color:var(--muted);padding:4px;cursor:pointer;line-height:0}
+.bcs{margin:12px 2px 4px}
+.bch{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.lbl2{font-size:12px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+button.chip{font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--bd);background:transparent;color:var(--muted);border-radius:12px;padding:9px 10px;cursor:pointer;letter-spacing:0;flex:1 1 calc(50% - 8px);text-align:center}
+button.chip.sel{background:var(--ac);border-color:var(--ac);color:#fff}
+[data-theme=dark] button.chip.sel{color:#0f1220}
 .bcimg{background:#fff;border-radius:16px;padding:10px 6px 4px;margin-top:12px;text-align:center}
 .bcimg svg{max-width:100%;height:auto}
 .empty{text-align:center;color:var(--muted);padding:34px 8px;line-height:1.6}
@@ -173,7 +180,9 @@ function renderCard(){
   const it=cur, bc=curBc||it.bcs[0]||'';
   c.innerHTML='<div class="card"><div class="pic">'+imgTag(it,true)+'</div><h2>'+esc(it.name||'-')+'</h2>'
    +'<div class="row"><span class="lbl">SKU</span><span class="chip">'+esc(it.sku||'-')+'</span><button class="cp" data-cp="'+esc(it.sku)+'" type="button" aria-label="Copy SKU">'+CP+'</button></div>'
-   +'<div class="row"><span class="lbl">Barcode</span>'+it.bcs.map(b=>'<span class="chip'+(b===bc?'':' alt')+'" data-bc="'+esc(b)+'">'+esc(b)+'</span>').join('')+'<button class="cp" data-cp="'+esc(bc)+'" type="button" aria-label="Copy barcode">'+CP+'</button></div>'
+   +(it.bcs.length>1
+     ?'<div class="bcs"><div class="bch"><span class="lbl2">Barcodes ('+it.bcs.length+') · tap to switch</span><button class="cp" data-cp="'+esc(bc)+'" type="button" aria-label="Copy barcode">'+CP+'</button></div><div class="chips">'+it.bcs.map(b=>'<button type="button" class="chip bsel'+(b===bc?' sel':'')+'" data-bc="'+esc(b)+'" aria-pressed="'+(b===bc)+'">'+esc(b)+'</button>').join('')+'</div></div>'
+     :'<div class="row"><span class="lbl">Barcode</span><span class="chip">'+esc(bc)+'</span><button class="cp" data-cp="'+esc(bc)+'" type="button" aria-label="Copy barcode">'+CP+'</button></div>')
    +'<div class="bcimg"><svg id="bcsvg"></svg></div></div>';
   try{ JsBarcode('#bcsvg',bc,{format:'CODE128',width:2.4,height:90,displayValue:true,fontSize:18,margin:6}); }catch(e){}
 }
