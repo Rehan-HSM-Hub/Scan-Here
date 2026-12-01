@@ -152,7 +152,6 @@ function search(qr){
   for(const it of items){ if(out.length>=60) break; if(it.sku.toLowerCase()===q) add(it); }
   for(const it of items){ if(out.length>=60) break; if(q.length>=3&&it.sku.toLowerCase().endsWith(q)) add(it); }
   if(q.length>=2){ const w=q.split(/\s+/).filter(Boolean); for(const it of items){ if(out.length>=60) break; if(w.every(x=>it.lc.includes(x))) add(it); } }
-  if(digits&&q.length>=3){ for(const [bc,it] of byBc){ if(out.length>=60) break; if(bc.includes(q)) add(it); } }
   return out;
 }
 const BOX='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>';
