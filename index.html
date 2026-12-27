@@ -293,12 +293,45 @@ $('q').addEventListener('search',clearIfEmpty);
 $('q').addEventListener('input',()=>{if(clearIfEmpty())return;clearTimeout(qt);qt=setTimeout(()=>{const v=$('q').value.trim();render(); if(v.length>=6&&lastList.length===1) openItem(lastList[0],byBc.has(v)?v:pick(lastList[0],v));},120);});
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const v=$('q').value.trim();render(); if(lastList.length>=1) openItem(lastList[0],pick(lastList[0],v)); $('q').blur();}});
 let scanner=null,scanning=false;
+const scanHD={width:{ideal:1920},height:{ideal:1080}},scanHDTracks=new WeakSet();
 const scanIdleHint='Align barcode inside frame to scan';
 function resetScanFlash(){const b=$('scanFlash');b.disabled=true;b.setAttribute('aria-pressed','false');b.title='Flashlight unavailable';}
 function enableScanFlash(active){try{const b=$('scanFlash');if(scanner===active&&active.getRunningTrackCapabilities().torch){b.disabled=false;b.title='Toggle flashlight';}}catch(e){}}
-$('scanFlash').onclick=async()=>{const b=$('scanFlash'),active=scanner;if(!active||b.disabled)return;const on=b.getAttribute('aria-pressed')!=='true';b.disabled=true;try{await active.applyVideoConstraints({advanced:[{torch:on}]});if(scanner===active)b.setAttribute('aria-pressed',String(on));}catch(e){if(scanner===active)$('scanMsg').textContent='Could not change the flashlight.';}finally{if(scanner===active)b.disabled=false;}};
+$('scanFlash').onclick=async()=>{const b=$('scanFlash'),active=scanner;if(!active||b.disabled)return;const on=b.getAttribute('aria-pressed')!=='true';b.disabled=true;try{await active.applyVideoConstraints({...(scanHDTracks.has(active)?scanHD:{}),advanced:[{torch:on}]});if(scanner===active)b.setAttribute('aria-pressed',String(on));}catch(e){if(scanner===active)$('scanMsg').textContent='Could not change the flashlight.';}finally{if(scanner===active)b.disabled=false;}};
+const scanPingData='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VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//uUxP+AFMk7Chj7gAOjuJZHtVABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//uUxEoDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//uUxEoDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//uUxEoDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
+let scanPingContext=null,scanPingBuffer=null,scanPingFallback=null;
+// Unlock audio during a user gesture, before the asynchronous decoder returns.
+function prepareScanPing(){
+  try{
+    if(!scanPingContext){
+      const AudioCtx=window.AudioContext||window.webkitAudioContext;
+      if(!AudioCtx)return;
+      scanPingContext=new AudioCtx();
+      const bytes=Uint8Array.from(atob(scanPingData),ch=>ch.charCodeAt(0));
+      scanPingBuffer=new Promise(resolve=>scanPingContext.decodeAudioData(bytes.buffer,resolve,()=>resolve(null)));
+    }
+    if(scanPingContext.state!=='running')scanPingContext.resume().catch(()=>{});
+  }catch(_){}
+}
+function playScanPingFallback(){
+  try{
+    if(!scanPingFallback)scanPingFallback=new Audio('data:audio/mpeg;base64,'+scanPingData);
+    scanPingFallback.currentTime=0;
+    const playing=scanPingFallback.play(); if(playing)playing.catch(()=>{});
+  }catch(_){}
+}
+function playScanPing(){
+  if(!scanPingBuffer){playScanPingFallback();return;}
+  scanPingBuffer.then(buffer=>{
+    if(!buffer||scanPingContext.state!=='running'){playScanPingFallback();return;}
+    const sound=scanPingContext.createBufferSource();
+    sound.buffer=buffer;sound.connect(scanPingContext.destination);sound.start();
+  }).catch(playScanPingFallback);
+}
 function scanDone(val){
+  const scanWasOpen=$('scanModal').style.display==='flex';
   stopScan(); val=String(val||'').trim(); if(!val) return;
+  if(scanWasOpen)playScanPing();
   const z=val.replace(/^0+/,'');
   const it=byBc.get(val)||byBc.get(z)||items.find(x=>x.bcs.some(b=>b.replace(/^0+/,'')===z))||null;
   $('q').value=val;
@@ -312,14 +345,18 @@ async function startScan(){
   try{
     scanner=new Html5Qrcode('reader',{verbose:false,formatsToSupport:[F.CODE_128,F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_39,F.ITF,F.CODABAR,F.QR_CODE]});
     scanning=true;const active=scanner;
-    await active.start({facingMode:'environment'},{fps:10,qrbox:undefined,aspectRatio:0.75,disableFlip:true},txt=>scanDone(txt),()=>{});enableScanFlash(active);
+    const camera={facingMode:'environment'},config={fps:10,qrbox:undefined,disableFlip:true};
+    try{await active.start(camera,{...config,videoConstraints:{facingMode:{ideal:'environment'},...scanHD}},txt=>scanDone(txt),()=>{});scanHDTracks.add(active);}
+    catch(e){if(scanner!==active)return;await active.start(camera,{...config,aspectRatio:0.75},txt=>scanDone(txt),()=>{});}
+    enableScanFlash(active);
   }catch(e){
     try{ const cams=await Html5Qrcode.getCameras(); if(cams&&cams.length){ const active=scanner;if(!active)return;await active.start(cams[cams.length-1].id,{fps:10},txt=>scanDone(txt),()=>{});enableScanFlash(active);return; } }catch(e2){}
     $('scanMsg').textContent='Camera not available. Try a photo or type the number.';
   }
 }
 async function stopScan(){ $('scanModal').style.display='none';resetScanFlash(); try{ if(scanner&&scanning) await scanner.stop(); if(scanner) scanner.clear(); }catch(e){} scanning=false; scanner=null; }
-$('scanBtn').onclick=startScan; $('scanClose').onclick=stopScan;
+$('scanBtn').onclick=()=>{prepareScanPing();startScan();}; $('scanClose').onclick=stopScan;
+$('scanFile').addEventListener('click',prepareScanPing);
 $('scanFile').addEventListener('change',async e=>{
   const f=e.target.files&&e.target.files[0]; if(!f) return;
   try{ if(scanner&&scanning){ await scanner.stop(); scanning=false; } }catch(x){}
